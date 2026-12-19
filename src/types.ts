@@ -30,3 +30,20 @@ export interface DependencyCandidate {
   readonly risk: UpdateRisk;
   readonly metadataUrls: readonly string[];
 }
+
+export type GuardVerdict = "SAFE" | "CAUTION" | "BLOCKED";
+export type GuardCheckStatus = "pass" | "caution" | "blocked" | "unavailable";
+
+export interface GuardCheckResult {
+  readonly check: string;
+  readonly status: GuardCheckStatus;
+  readonly reasons: readonly string[];
+  readonly evidence: readonly string[];
+}
+
+export interface GuardVerdictRecord {
+  readonly verdict: GuardVerdict;
+  readonly reasons: readonly string[];
+  readonly checks: readonly GuardCheckResult[];
+  readonly evaluatedAt: string;
+}
