@@ -1,0 +1,20 @@
+node_modules/
+dist/
+state/
+coverage/
+.env
+*.tsbuildinfo
+*.tmp
+.tmp/
+.cache/
+build/
+out/
+.nyc_output/
+.env.*.local
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.vitest/
+# runs/ is intentionally tracked: redacted logs and morning reports are evidence.
