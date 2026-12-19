@@ -11,7 +11,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "start": "node --enable-source-maps dist/cli.js"
+    "start": "node --enable-source-maps dist/src/cli.js"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",
