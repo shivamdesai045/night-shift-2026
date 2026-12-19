@@ -1,0 +1,20 @@
+import { SpawnCommandRunner } from "../../src/integrations/command-runner.js";
+import { CommandGitAdapter } from "../../src/integrations/git-adapter.js";
+import { CommandNpmAdapter } from "../../src/integrations/npm-adapter.js";
+import { DependencyCrewRuntime } from "../../src/orchestration/dependency-crew.js";
+import { OmegaCheckpointStore } from "../../src/state/omega-checkpoint-store.js";
+import type { TirionAdapter } from "../../src/integrations/tirion-adapter.js";
+import type { SonarQubeAdapter } from "../../src/integrations/sonar-adapter.js";
+import type { GithubAdapter } from "../../src/integrations/github-adapter.js";
+
+const [repositoryPath, stateDirectory, fakeTirionPath, mode] = process.argv.slice(2);
+if (!repositoryPath || !stateDirectory || !fakeTirionPath) throw new Error("crew child arguments are incomplete");
+const runner = new SpawnCommandRunner();
+const npm = new CommandNpmAdapter(async (command, args, cwd) => (await runner.run(command, args, cwd)).stdout);
+const tirion: TirionAdapter = { update: (cwd, prompt) => runner.run(process.execPath, [fakeTirionPath, prompt], cwd, 600_000) };
+const sonar: SonarQubeAdapter = { analyze: async () => "test-task", waitForGate: async () => ({ passed: true, status: "MOCKED", reason: "integration test" }) };
+const github: GithubAdapter = { findExisting: async () => undefined, create: async () => ({ number: 1, url: "https://github.invalid/1" }) };
+const store = await OmegaCheckpointStore.open({ workflowStorePath: `${stateDirectory}/workflow-runs.json`, memoryStorePath: `${stateDirectory}/memory.sqlite` });
+const runtime = new DependencyCrewRuntime(store, npm, new CommandGitAdapter(runner), tirion, { run: async () => ({ passed: true, output: "mocked tests" }) }, sonar, github);
+const result = await runtime.run({ runId: "integration-run", repositoryPath, baseBranch: "main", allowlist: ["registry.npmjs.org", "api.osv.dev", "github.com"], blocklist: [], allowExternalSideEffects: false, rescout: mode !== "resume" });
+console.log(JSON.stringify(result));

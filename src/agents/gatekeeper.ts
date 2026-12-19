@@ -30,13 +30,15 @@ export class GatekeeperAgent {
     private readonly now: () => string = () => new Date().toISOString()
   ) {}
 
-  async gate(runId: string, repositoryPath: string, candidate: DependencyCandidate, branch: string, testsPassed: boolean): Promise<PullRequestResult | undefined> {
+  async gate(runId: string, repositoryPath: string, candidate: DependencyCandidate, branch: string, testsPassed: boolean, resume?: { stage: string; taskId?: string }): Promise<PullRequestResult | undefined> {
     const key = packageKey(candidate);
     if (!testsPassed) return this.revert(runId, repositoryPath, key, branch, "tests failed");
-    const taskId = await this.sonar.analyze(repositoryPath);
-    const gate = await this.sonar.waitForGate(taskId);
+    const stageOrder = ["queued", "guard_cleared", "branch_made", "tirion_done", "tests_passed", "sonar_passed", "pr_opened"];
+    const atLeast = (stage: string) => stageOrder.indexOf(resume?.stage ?? "tests_passed") >= stageOrder.indexOf(stage);
+    const taskId = resume?.taskId ?? (await this.sonar.analyze(repositoryPath));
+    const gate = atLeast("sonar_passed") ? { passed: true, status: "RESTORED", reason: "SonarQube gate was already persisted" } : await this.sonar.waitForGate(taskId);
     if (!gate.passed) return this.revert(runId, repositoryPath, key, branch, `SonarQube ${gate.status}: ${gate.reason}`);
-    await this.checkpoints.recordStage({ runId, packageKey: key, stage: "sonar_passed", at: this.now(), payload: { branch, taskId, status: gate.status } });
+    if (!atLeast("sonar_passed")) await this.checkpoints.recordStage({ runId, packageKey: key, stage: "sonar_passed", at: this.now(), payload: { branch, taskId, status: gate.status } });
     if (!this.options.allowExternalSideEffects) return undefined;
     await this.git.push(branch, repositoryPath);
     const existing = await this.github.findExisting(branch, repositoryPath);

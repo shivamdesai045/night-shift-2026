@@ -1,12 +1,12 @@
 import type { RunLogger, MorningReport } from "../logging/run-logger.js";
 
 export interface CycleSummary {
-  readonly discovered: number;
-  readonly guardCleared: readonly string[];
-  readonly caution: readonly string[];
-  readonly blocked: readonly string[];
-  readonly pullRequests: readonly string[];
-  readonly failures: readonly string[];
+  discovered: number;
+  guardCleared: string[];
+  caution: string[];
+  blocked: string[];
+  pullRequests: string[];
+  failures: string[];
 }
 
 export interface LocalEvidenceCommitter {
