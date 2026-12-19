@@ -18,3 +18,15 @@ export interface StageRecord {
   readonly at: string;
   readonly payload: Record<string, unknown>;
 }
+
+export type UpdateRisk = "patch" | "minor" | "major";
+
+export interface DependencyCandidate {
+  readonly name: string;
+  readonly currentVersion: string;
+  readonly wantedVersion: string;
+  readonly latestVersion: string;
+  readonly dependencyType: "dependencies" | "devDependencies" | "optionalDependencies" | "peerDependencies" | "unknown";
+  readonly risk: UpdateRisk;
+  readonly metadataUrls: readonly string[];
+}
