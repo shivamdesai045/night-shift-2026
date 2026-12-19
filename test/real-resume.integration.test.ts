@@ -36,7 +36,11 @@ describe("real process resume", () => {
       await firstExit;
 
       afterKillMemory = await SqliteMemoryStore.open(join(state, "memory.sqlite"));
-      const afterKill = new OmegaCheckpointStore({ workflowStorePath: join(state, "workflow-runs.json"), memoryStorePath: join(state, "memory.sqlite"), memoryStore: afterKillMemory });
+      const afterKill = new OmegaCheckpointStore({
+        workflowStorePath: join(state, "workflow-runs.json"),
+        memoryStorePath: join(state, "memory.sqlite"),
+        memoryStore: afterKillMemory
+      });
       const firstStages = await afterKill.listStageRecords("integration-run");
       expect(firstStages.filter((record) => record.stage === "branch_made")).toHaveLength(1);
 
